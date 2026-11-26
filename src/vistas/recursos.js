@@ -2,6 +2,7 @@
 import { $, irA } from '../nucleo/dom.js';
 import { PARCIALES, MODULOS, EXAMENES, EJERCICIOS, FICHAS, examenPorId, modulo, leccionesDe, etiqueta } from '../temario/indice.js';
 import { ejercicios } from './leccion.js';
+import { icono } from '../ui/iconos.js';
 
 const titulo = (u) => `<h2><span class="h2-par">${u.title}</span>${u.name}</h2>`;
 const saltos = (prefijo, lista) => `<nav class="filtro" aria-label="Ir a una sección">${lista.map((u) => `<a class="btn sm" href="#${prefijo}-${u.id}" data-salto data-u="${u.id}">${u.title}</a>`).join('')}</nav>`;
@@ -62,3 +63,18 @@ export function vistaFichas(main) {
   activarSaltos(main);
 }
 
+// Apuntes en PDF que compartieron otros estudiantes (se sirven tal cual desde apuntes/)
+const APUNTES = [
+  ['apuntes/juana-vicente-apuntes.pdf', 'Apuntes de clase', '29 páginas. La teoría de la cursada desde la Unidad 1: medios de almacenamiento, archivos y organizaciones.', '1,4 MB'],
+  ['apuntes/juana-vicente-resumen-primer-parcial.pdf', 'Resumen: primer parcial', '24 páginas. Unidades 1 a 6: medios de almacenamiento, introducción a las bases de datos, pasaje del modelo Entidad-Relación al relacional, álgebra relacional y normalización.', '3,1 MB'],
+];
+
+export function vistaApuntes(main) {
+  document.title = 'Apuntes, Consultando Ando';
+  main.innerHTML = `
+    <article class="lesson apuntes">
+      <h1>Apuntes de Juana Vicente</h1>
+      <p class="tldr">Los apuntes de clase y el resumen para el primer parcial que armó <b>Juana Vicente</b> cursando Gestión de Datos en 2026, y que compartió para esta guía. Ante cualquier diferencia, valen la cátedra y las lecciones de la guía. ¡Gracias, Juana!</p>
+      <ul class="herr">${APUNTES.map(([h, t, d, peso]) => `<li><a href="${h}" target="_blank" rel="noopener">${icono('apuntes', 26)}<strong>${t}</strong><span>${d} PDF, ${peso}.</span></a></li>`).join('')}</ul>
+    </article>`;
+}

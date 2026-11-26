@@ -19,6 +19,8 @@ Pruebas: `npm test` (Node 22 o superior). Carga todo el temario y valida leccion
 
 ## Agradecimientos
 
+A **Juana Vicente**, que compartió sus apuntes de clase y su resumen de la cursada 2026 (página *Apuntes*, `#/apuntes`; los PDF están en `apuntes/`).
+
 A **Daniel Escalante** (3K3), que compartió sus apuntes, sus notas de clase y el material de la materia. Con ese material se sumaron la lección de antipatrones (EAV, tabla única de referencias, tabla dios y desnormalización prematura), la de jerarquías, tablas de referencia y criterios de diseño de la cátedra, la normalización de la planilla de médicos que resolvió su grupo, la cartilla de 34 ejercicios de modelado basada en *Data Modeling by Example* de Barry Williams, la práctica progresiva con la base de películas (de la presentación de SQLBolt de RollingCode School), las consignas SQL del TFI y varios agregados: las reglas de Codd, el renombre ρ, el push-down, OLTP contra OLAP y las bases vectoriales. También al grupo de Francisco Miguel Pérez y Florencia Noelia Pérez (3K2), cuyo TFI se tomó como referencia para las consignas finales.
 
 ## Cómo está organizado

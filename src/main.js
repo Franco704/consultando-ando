@@ -7,7 +7,7 @@ import { montarArmazon, pintarIndice, cerrarMenu, enfocarBusqueda } from './ui/a
 import { vistaInicio } from './vistas/inicio.js';
 import { vistaLeccion } from './vistas/leccion.js';
 import { vistaCuestionarioModulo, vistaSimulacro, vistaRepaso, vistaIntegral } from './vistas/cuestionarios.js';
-import { vistaParciales, vistaFichas } from './vistas/recursos.js';
+import { vistaParciales, vistaFichas, vistaApuntes } from './vistas/recursos.js';
 import { vistaConsola } from './vistas/consola.js';
 import { vistaProyectos } from './vistas/proyectos.js';
 
@@ -33,6 +33,7 @@ async function resolver() {
   else if (raiz === 'integral') limpiar = vistaIntegral(main);
   else if (raiz === 'parciales') vistaParciales(main);
   else if (raiz === 'fichas') vistaFichas(main);
+  else if (raiz === 'apuntes') vistaApuntes(main);
   else if (raiz === 'consola') vistaConsola(main, arg);
   else if (raiz === 'proyectos') vistaProyectos(main, arg);
   else limpiar = vistaInicio(main);

@@ -19,6 +19,7 @@ const HERRAMIENTAS = [
   ['#/parciales', 'Parciales', 'parciales'],
   ['#/proyectos', 'Proyectos', 'proyectos'],
   ['#/fichas', 'Fichas', 'fichas'],
+  ['#/apuntes', 'Apuntes', 'apuntes'],
   ['#/simulacro', 'Simulacro', 'simulacro'],
   ['#/integral', 'Integral', 'integral'],
   ['#/repaso', 'Repasar', 'repasar'],
