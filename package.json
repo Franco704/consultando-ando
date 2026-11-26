@@ -1,0 +1,6 @@
+{
+  "name": "consultando-ando",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --no-warnings tests/contenido.test.js && node --no-warnings tests/motor.test.js" }
+}

@@ -1,0 +1,45 @@
+# Consultando Ando
+
+Guía de estudio de **Gestión de Datos (UTN-FRT)**, con un motor SQL de verdad en el navegador: SQLite compilado a WebAssembly (sql.js), cargado desde cdnjs solo cuando hace falta.
+
+- **Primer parcial** (Unidades I a V, TP 0 a TP 2): archivos y organizaciones, hash y colisiones, índices, árboles AVL, B y B+, bases de datos y SGBD, esquemas y modelos de datos, jerarquía de memoria y RAID, modelo Entidad-Relación, modelo relacional y pasaje, y álgebra relacional.
+- **Segundo parcial** (Unidades VI a IX, TP 2 a TP 5): normalización (1FN a FNBC, 4FN, 5FN y DK/NF), SQL (DDL, consultas, JOIN, subconsultas, división y DML), seguridad (GRANT y REVOKE, inyección SQL, auditoría), transacciones (ACID, concurrencia, bloqueos, 2PL, interbloqueo, aislamiento, MVCC y recuperación) y NoSQL.
+- **39 lecciones** armadas desde las diapositivas de la cátedra, los TP y la bibliografía (Silberschatz, Connolly-Begg, Rovarini-De la Vega, Elmasri-Navathe, Kroenke), con **200 preguntas**, cuestionario por módulo, simulacro por parcial, repaso de las falladas y fichas para memorizar.
+- **Consola SQL** (`#/consola`) con dos bases: **biblioteca** (la práctica de SQL de la cátedra) y **empresa** (el esquema de los TP 2 y 3).
+- **Laboratorios**: ejercicios SQL corregidos automáticamente contra la solución, archivo hash con desborde encadenado, árboles AVL y B paso a paso, álgebra relacional sobre relaciones reales, dependencias funcionales (clausura, claves candidatas y forma normal), cronogramas de transacciones concurrentes, inyección SQL contra un login real, diagramas E-R en notación de Chen y calculadoras de bloques, accesos y RAID.
+- **Parciales y finales modelo** (`#/parciales`): 6 exámenes con el formato de la cátedra, armados a partir de los TP porque no hay parciales reales en el material. Cada consigna está resuelta en su lección.
+- **Integral** de dificultad máxima: 39 preguntas que cruzan unidades y 3 casos prácticos, con reloj de 90 minutos.
+- **Proyectos** (`#/proyectos`): 6 trabajos guiados por hitos, de la biblioteca de punta a punta al integrador FitChain (TP 5).
+
+El reparto de unidades entre parciales sigue a los TP (I a V en el primero, VI a IX en el segundo): la presentación de la materia no lo especifica.
+
+No necesita instalación ni compilación: es HTML, CSS y JavaScript con módulos ES. Como los navegadores no cargan módulos desde `file://`, levantá un servidor estático en la carpeta (`python3 -m http.server`) y abrí `http://localhost:8000`. La consola y los laboratorios de SQL necesitan internet la primera vez, para descargar el motor. El progreso se guarda en el navegador de cada persona (claves `bd-*`).
+
+Pruebas: `npm test` (Node 22 o superior). Carga todo el temario y valida lecciones, preguntas, laboratorios, exámenes, fichas y proyectos; ejecuta en SQLite (`node:sqlite`) cada solución de los laboratorios de SQL contra su base; y prueba los algoritmos de los laboratorios (álgebra, hash, AVL, árbol B y dependencias) con los ejemplos de las diapositivas y del TP 0.
+
+## Cómo está organizado
+
+La estructura cuenta de qué trata la materia (arquitectura *screaming*):
+
+```
+index.html            armazón: barra, índice, dock inferior en móvil
+src/main.js           raíz de composición: rutas por hash y vistas
+src/temario/          lecciones por parcial (primer-parcial/, segundo-parcial/), catálogo, ayudantes de redacción e índice
+src/datos/            las bases de la consola: biblioteca y empresa (scripts SQL)
+src/motor/            SQLite en el navegador y los algoritmos: álgebra, hash, árboles, dependencias
+src/laboratorios/     laboratorios genéricos, de SQL y de estructuras
+src/diagramas/        diagramas Entidad-Relación en notación de Chen (SVG)
+src/examenes/         parciales y finales modelo, e integral
+src/proyectos/        proyectos guiados por hitos
+src/estudio/          progreso, preguntas, fichas y otras guías
+src/vistas/           inicio, lección, cuestionarios, recursos, consola y proyectos
+src/animaciones/      glifo de cada módulo y pantalla de entrada
+src/ui/ src/nucleo/   armazón e íconos; DOM, almacenamiento y rutas
+styles/               tokens, base, armazón, contenido, estudio, laboratorios y vistas
+```
+
+El diseño es *mobile-first*: en el celular todo se alcanza desde el dock (Inicio, Índice, Consola, Parciales, Repasar) y el cajón; desde 1024 px el índice queda fijo, y desde 1280 px aparece el riel con las secciones de la lección. La identidad toma el papel continuo de los listados de impresora (bandas verdes, perforaciones de arrastre), con IBM Plex porque SQL y el modelo relacional nacieron en IBM.
+
+## Datos de la biblioteca
+
+La práctica de SQL de la cátedra tiene algunos datos inconsistentes; en `src/datos/biblioteca.js` se corrigieron y se anotaron: el ejemplar 22 repetido, la fila (234, 13) repetida en LIBRO_AUTOR, la fila (5, 18) que apunta a un libro inexistente, y las editoriales, que el enunciado no trae.

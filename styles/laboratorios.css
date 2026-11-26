@@ -1,0 +1,152 @@
+/* Laboratorios: marco común y los de SQL, álgebra, hash, árboles, dependencias y cronogramas. */
+.lab { margin: var(--e-5) 0; border: 1.5px solid var(--tinta-2); background: var(--superficie); border-radius: var(--r-2); overflow: hidden; }
+.lab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px var(--e-4); background: var(--tinta); color: var(--fondo); }
+.lab-tipo { font: 500 .78rem var(--f-mono); opacity: .8; }
+.lab-title { margin: 0; font-size: 1.05rem; color: inherit; }
+.lab-intro { margin: var(--e-3) var(--e-4) 0; color: var(--tinta-2); }
+.lab-body { padding: var(--e-3) var(--e-4) var(--e-4); }
+.lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--e-3) 0; }
+.lab-score:empty { display: none; }
+.lab-explain { margin-top: var(--e-3); }
+.lab-out { margin-top: var(--e-3); padding: var(--e-3); background: var(--banda-2); border-left: 3px solid var(--tinta-2); }
+.lab-out p:last-child { margin: 0; }
+.atajo { margin: -4px 0 var(--e-2); font-size: .82rem; color: var(--tenue); }
+
+/* Genéricos (clasificar, ordenar, calculadora, paso a paso) */
+.cls-list, .ord-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cls-list li { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--linea); border-radius: var(--r-1); }
+.cls-list select, .calc-grid input, .calc-grid select, .hash-libre input, .arbol-libre input, .arbol-orden select, .iny-form input {
+  min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--linea-2); border-radius: var(--r-1); background: var(--fondo); color: var(--tinta); font: 500 .95rem var(--f-ui); max-width: 100%;
+}
+.cls-list li.is-ok { border-color: var(--ok); background: var(--ok-suave); }
+.cls-list li.is-bad { border-color: var(--error); background: var(--error-suave); }
+.cls-why { margin: 0; font-size: .9rem; }
+.ord-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--linea); border-radius: var(--r-1); background: var(--fondo); }
+.ord-list li.is-ok { border-color: var(--ok); } .ord-list li.is-bad { border-color: var(--error); }
+.ord-n { font: 600 .85rem var(--f-mono); color: var(--tenue); }
+.ord-btns { display: flex; gap: 4px; }
+.calc-grid { display: grid; gap: var(--e-3); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.calc-grid label { display: grid; gap: 4px; font-size: .9rem; font-weight: 500; }
+.steps-fig { overflow-x: auto; text-align: center; }
+.steps-txt { min-height: 3.2em; margin: var(--e-3) 0; }
+.steps-txt .k { display: block; font: 600 .82rem var(--f-mono); color: var(--clave); margin-bottom: 2px; }
+.steps-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.steps-dots { display: flex; gap: 4px; margin-left: auto; }
+.steps-dots i { width: 8px; height: 8px; border: 1.5px solid var(--linea-2); }
+.steps-dots i.on { background: var(--tinta); border-color: var(--tinta); }
+.steps-fig [data-s] { transition: opacity .35s ease; }
+.steps-fig [data-s].is-hid { opacity: 0; }
+.steps-fig [data-s].cur .er-e, .steps-fig [data-s].cur .er-r, .steps-fig [data-s].cur .er-a { stroke: var(--clave); stroke-width: 2.4; }
+
+/* SQL: editor y salida */
+.sqlx-consigna { margin-bottom: var(--e-3); }
+.sqlx-consigna > :last-child { margin-bottom: 0; }
+.sqlx-esquema { margin-bottom: var(--e-3); }
+.sqlx-esquema > summary { cursor: pointer; color: var(--acento); font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.sqlx-esq { padding: var(--e-2) 0; }
+.sqlx-editor { display: block; width: 100%; min-height: 110px; padding: 12px 14px; resize: vertical; border: 1.5px solid var(--linea-2); border-left: 4px solid var(--clave); border-radius: var(--r-1); background: var(--fondo); color: var(--tinta); font: 400 .92rem/1.55 var(--f-mono); tab-size: 2; }
+.sqlx-editor:focus { outline: 2px solid var(--acento); outline-offset: 0; }
+.sqlx-editor.grande { min-height: 220px; }
+.sqlx-salida:empty { display: none; }
+.sqlx-salida { margin-top: var(--e-2); }
+.sqlx-sol { margin-top: var(--e-3); }
+.res-pie { margin: 4px 0 0; font: 500 .8rem var(--f-mono); color: var(--tenue); }
+.res-error { padding: 10px 12px; background: var(--error-suave); color: var(--error); border-left: 3px solid var(--error); font-size: .92rem; overflow-wrap: anywhere; }
+.res-ok { padding: 10px 12px; background: var(--ok-suave); color: var(--ok); border-left: 3px solid var(--ok); font-size: .92rem; }
+.res-cargando { color: var(--tenue); font: 500 .9rem var(--f-mono); }
+.res-cargando::after { content: '▍'; animation: parpadeo 1s steps(1) infinite; }
+
+/* Inyección SQL */
+.iny-form { display: grid; gap: var(--e-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.iny-form label { display: grid; gap: 4px; font-weight: 500; font-size: .9rem; }
+.iny-form input { font-family: var(--f-mono); }
+.iny-modo { margin: var(--e-3) 0; padding: 0; border: 0; display: grid; gap: 6px; }
+.iny-modo legend { font-weight: 600; margin-bottom: 4px; }
+.iny-modo label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.iny-ataques { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.iny-sql { white-space: pre-wrap; overflow-wrap: anywhere; }
+.iny-porque { font-size: .92rem; color: var(--tinta-2); }
+
+/* Álgebra relacional */
+.alg-operandos { display: flex; flex-wrap: wrap; gap: 0 var(--e-3); }
+.alg-elegi { margin: var(--e-3) 0 6px; font-weight: 600; }
+.alg-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.alg-ops .btn { font-family: var(--f-mono); font-weight: 500; }
+.alg-expr { margin: var(--e-4) 0 6px; font: 600 1rem var(--f-mono); color: var(--acento); overflow-wrap: anywhere; }
+.alg-nota { font-size: .92rem; color: var(--tinta-2); }
+.rel.anim tbody tr { animation: imprimir .35s ease both; animation-delay: calc(var(--i) * 70ms); }
+td.vacia, .vacia { color: var(--tenue); font-style: italic; }
+
+/* Hash: cubetas como filas de un listado, ranuras como celdas */
+.hash-fn { font: 500 .92rem var(--f-mono); }
+.hash-libre { gap: 8px; }
+.hash-libre label, .arbol-libre label { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.hash-libre input { width: 10em; }
+.hash-log { min-height: 2.8em; padding: 8px 10px; background: var(--banda-2); border-left: 3px solid var(--clave); font-size: .92rem; }
+.hash-cubetas { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.hash-cubetas li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; }
+.hash-n { display: grid; place-items: center; height: 36px; background: var(--tinta); color: var(--fondo); font: 600 .9rem var(--f-mono); }
+.hash-cadena { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.hash-bloque { display: flex; border: 1.5px solid var(--tinta-2); flex: none; }
+.hash-bloque.desborde { border-style: dashed; border-color: var(--clave); }
+.hash-slot { min-width: 6.4em; height: 34px; padding: 0 6px; display: grid; place-items: center; font: 500 .78rem var(--f-mono); border-right: 1px solid var(--linea); background: var(--fondo); white-space: nowrap; }
+.hash-slot:nth-child(odd) { background: var(--banda-2); }
+.hash-slot:last-child { border-right: 0; }
+.hash-slot.nuevo { animation: marcar 1.2s ease; }
+.hash-flecha { color: var(--clave); font-weight: 700; flex: none; }
+.hash-est { margin-top: var(--e-3); font: 500 .88rem var(--f-mono); color: var(--tinta-2); }
+
+/* Árboles */
+.arbol-orden { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .92rem; }
+.arbol-ayuda { font-size: .9rem; color: var(--tinta-2); }
+.arbol-cola { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.arbol-log { min-height: 2.8em; padding: 8px 10px; background: var(--banda-2); border-left: 3px solid var(--clave); font-size: .92rem; }
+.arbol-fig { overflow-x: auto; padding: var(--e-2) 0; }
+svg.arbol { display: block; margin: 0 auto; height: auto; }
+.ar-l { stroke: var(--tinta-2); stroke-width: 1.5; }
+.ar-n { fill: var(--banda); stroke: var(--tinta); stroke-width: 1.6; }
+.ar-sep { stroke: var(--tinta-2); stroke-width: 1; }
+.ar-t { font: 600 13px var(--f-mono); fill: var(--tinta); text-anchor: middle; }
+.ar-fb { font: 500 10px var(--f-mono); fill: var(--clave); }
+.arbol-libre input { width: 7em; }
+
+/* Dependencias funcionales */
+.dep-rel code, .dep-dfs code { background: none; padding: 0; }
+.dep-dfs { list-style: none; padding: 0; margin: 0 0 var(--e-3); display: grid; gap: 4px; }
+.dep-dfs li { padding: 4px 10px; background: var(--banda-2); margin: 0; }
+.dep-x { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dep-x legend { font-weight: 600; margin-bottom: 6px; }
+.dep-x label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--linea); border-radius: var(--r-1); font: 500 .88rem var(--f-mono); cursor: pointer; }
+.dep-x label:has(input:checked) { border-color: var(--clave); background: var(--clave-suave); }
+.dep-cl { margin-top: var(--e-3); padding: 8px 10px; border-left: 3px solid var(--clave); background: var(--banda-2); overflow-wrap: anywhere; }
+.dep-viol { padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.dep-viol li { margin: 0; }
+
+/* Cronograma de transacciones */
+.crono-t { font: 400 .88rem var(--f-mono); }
+.crono-t td:first-child, .crono-t th:first-child { width: 2.5em; color: var(--tenue); }
+.crono-t td code { background: none; padding: 0; }
+.crono-t tr.futura td:not(:first-child) { opacity: .25; }
+.crono-t tr.actual { background: var(--clave-suave); }
+.crono-t tr.hecha td { animation: imprimir .25s ease both; }
+.crono-estado { display: grid; gap: 4px; }
+.crono-bd { margin: 0; padding: 8px 10px; background: var(--tinta); color: var(--fondo); font: 500 .9rem var(--f-mono); }
+.crono-nota { margin: 0; min-height: 2.6em; font-size: .94rem; }
+
+@keyframes imprimir { from { opacity: 0; transform: translateY(-4px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes marcar { 0% { background: var(--clave); color: var(--fondo); } 100% { } }
+@keyframes parpadeo { 50% { opacity: 0; } }
+
+/* Diagramas E-R (notación de Chen) */
+svg.er { display: block; margin: 0 auto; width: 100%; height: auto; overflow: visible; }
+.er-e { fill: var(--superficie); stroke: var(--tinta); stroke-width: 1.8; }
+.er-r { fill: var(--banda); stroke: var(--tinta); stroke-width: 1.8; }
+.er-a { fill: var(--fondo); stroke: var(--tinta-2); stroke-width: 1.3; }
+.er-a.er-der { stroke-dasharray: 4 3; }
+.er-l { fill: none; stroke: var(--tinta-2); stroke-width: 1.4; }
+.er-l.er-total { stroke-width: 4; stroke: var(--tinta-2); }
+.er-t { font: 500 12px var(--f-ui); fill: var(--tinta); text-anchor: middle; }
+.er-t.er-b { font: 700 13px var(--f-titulo); }
+.er-t.er-sm { font-size: 11px; }
+.er-t.er-clave { text-decoration: underline; font-weight: 700; }
+.er-t.er-card { font: 600 12px var(--f-mono); fill: var(--clave); }

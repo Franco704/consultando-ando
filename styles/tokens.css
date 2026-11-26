@@ -1,0 +1,63 @@
+/* Tokens: el papel continuo de los listados de impresora (bandas verdes, perforaciones de arrastre),
+   la tinta de la cinta y el ámbar que marca las claves. IBM Plex porque SQL y el modelo de Codd nacieron en IBM. */
+:root {
+  --papel: #f3f5f0;          /* fondo: papel continuo */
+  --banda: #dfebdd;          /* banda verde del listado */
+  --banda-2: #eaf2e8;
+  --fondo: var(--papel);
+  --superficie: #fbfcfa;
+  --superficie-2: #e8ede5;
+  --linea: #c9d3c6;
+  --linea-2: #aebbaa;
+  --tinta: #17322c;          /* tinta verdosa oscura */
+  --tinta-2: #33504a;
+  --tenue: #5d726c;
+  --acento: #3a3fb0;         /* cinta de impresora índigo: acciones y enlaces */
+  --acento-suave: #e3e5f6;
+  --clave: #a86a12;          /* ámbar: claves primarias y foráneas */
+  --clave-suave: #f6e9d2;
+  --ok: #2f7d4f;
+  --ok-suave: #ddefe2;
+  --error: #b42318;
+  --error-suave: #f8e1dd;
+  --aviso: #8a5a00;
+  --aviso-suave: #f7ecd4;
+  --sombra: 0 10px 30px rgba(23, 50, 44, .16);
+
+  --f-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --f-titulo: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Escala tipográfica 1,25 (tercera mayor) */
+  --t-0: 1rem; --t-1: 1.25rem; --t-2: 1.5625rem; --t-3: 1.953rem; --t-4: 2.441rem; --t-5: 3.052rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --e-8: 72px;
+  --r-1: 3px; --r-2: 6px;
+  --barra: 56px; --dock: 62px; --lateral: 300px;
+  --margen: 16px;
+  --medida: 72ch;
+  color-scheme: light;
+}
+@media (min-width: 768px) { :root { --margen: 32px; } }
+@media (min-width: 1280px) { :root { --margen: 48px; --lateral: 320px; } }
+
+/* Oscuro: el mismo listado visto bajo luz baja, con la tinta clara sobre pizarra verdosa */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --papel: #0f1b1a; --banda: #16292a; --banda-2: #132322; --fondo: var(--papel);
+    --superficie: #142321; --superficie-2: #1b2e2c; --linea: #2a403d; --linea-2: #3a5551;
+    --tinta: #e2ece6; --tinta-2: #bdd0c8; --tenue: #8ea39c;
+    --acento: #a7abff; --acento-suave: #262a52; --clave: #e0a542; --clave-suave: #3a2c12;
+    --ok: #6cc58e; --ok-suave: #173323; --error: #ff8f80; --error-suave: #3d1a16; --aviso: #e7bd63; --aviso-suave: #33290f;
+    --sombra: 0 10px 30px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --papel: #0f1b1a; --banda: #16292a; --banda-2: #132322; --fondo: var(--papel);
+  --superficie: #142321; --superficie-2: #1b2e2c; --linea: #2a403d; --linea-2: #3a5551;
+  --tinta: #e2ece6; --tinta-2: #bdd0c8; --tenue: #8ea39c;
+  --acento: #a7abff; --acento-suave: #262a52; --clave: #e0a542; --clave-suave: #3a2c12;
+  --ok: #6cc58e; --ok-suave: #173323; --error: #ff8f80; --error-suave: #3d1a16; --aviso: #e7bd63; --aviso-suave: #33290f;
+  --sombra: 0 10px 30px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
