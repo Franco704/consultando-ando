@@ -7,6 +7,7 @@ import { insertarAVL, insertarB, enOrdenAVL, enOrdenB, alturaB } from '../src/mo
 import { clausura, clavesCandidatas, diagnosticar } from '../src/motor/dependencias.js';
 import { BIBLIOTECA } from '../src/datos/biblioteca.js';
 import { EMPRESA } from '../src/datos/empresa.js';
+import { PELICULAS } from '../src/datos/peliculas.js';
 
 // Álgebra: el cociente de las diapositivas (empleados que trabajan en todos los proyectos de Pérez)
 const EP = { cols: ['dni', 'proy'], rows: [[1, 1], [1, 2], [3, 1], [3, 2], [3, 3], [2, 1], [4, 2]] };
@@ -49,7 +50,7 @@ const est = diagnosticar(['stuId', 'lastName', 'major', 'credits', 'status'], [[
 assert.strictEqual(est.nivel, '2FN');
 
 // Datos: los dos scripts cargan en SQLite y respetan sus claves foráneas
-for (const base of [BIBLIOTECA, EMPRESA]) {
+for (const base of [BIBLIOTECA, EMPRESA, PELICULAS]) {
   const db = new DatabaseSync(':memory:');
   db.exec(base.sql);
   assert.deepStrictEqual(db.prepare('PRAGMA foreign_key_check').all(), [], `claves foráneas rotas en ${base.id}`);

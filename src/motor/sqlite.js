@@ -2,9 +2,10 @@
    un laboratorio o la consola lo necesitan. Cada base se crea en memoria a partir de su script: recargar la deja como nueva. */
 import { BIBLIOTECA } from '../datos/biblioteca.js';
 import { EMPRESA } from '../datos/empresa.js';
+import { PELICULAS } from '../datos/peliculas.js';
 
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0';
-export const BASES = { biblioteca: BIBLIOTECA, empresa: EMPRESA };
+export const BASES = { biblioteca: BIBLIOTECA, empresa: EMPRESA, peliculas: PELICULAS };
 
 let motor = null;
 export function cargarMotor() {

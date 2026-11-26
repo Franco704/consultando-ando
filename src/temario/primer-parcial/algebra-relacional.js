@@ -157,7 +157,18 @@ L.push(
       ${lab(2)}
 
       <h2>Una equivalencia útil</h2>
-      <p><code>σ<sub>A ∧ B</sub>(R) = σ<sub>A</sub>(σ<sub>B</sub>(R)) = σ<sub>B</sub>(σ<sub>A</sub>(R))</code>. Demostración: una tupla t está en el lado izquierdo si y solo si cumple A y cumple B; en el derecho, si cumple B (pasa el primer filtro) y además cumple A (pasa el segundo). Es la misma condición. Por eso el optimizador puede aplicar primero la condición más selectiva, o empujar las selecciones debajo de los joins para achicar las relaciones antes de combinarlas.</p>`,
+      <p><code>σ<sub>A ∧ B</sub>(R) = σ<sub>A</sub>(σ<sub>B</sub>(R)) = σ<sub>B</sub>(σ<sub>A</sub>(R))</code>. Demostración: una tupla t está en el lado izquierdo si y solo si cumple A y cumple B; en el derecho, si cumple B (pasa el primer filtro) y además cumple A (pasa el segundo). Es la misma condición. Por eso el optimizador puede aplicar primero la condición más selectiva, o empujar las selecciones debajo de los joins para achicar las relaciones antes de combinarlas.</p>
+
+      <h2>Renombrar: ρ</h2>
+      <p><code>ρ<sub>nuevo</sub>(R)</code> cambia el nombre de una relación, y <code>ρ<sub>R(a1, …, an)</sub>(S)</code> el de sus atributos. Hace falta para combinar una tabla consigo misma (el gerente es otro EMPLEADO) y para que dos relaciones queden compatibles antes de una unión o un cociente. En SQL es el alias: <code>FROM empleado e JOIN empleado g …</code>.</p>
+
+      <h2>Push-down y antipatrones del álgebra</h2>
+      <p><strong>Push-down</strong>: aplicar las selecciones y proyecciones lo antes posible, antes de los productos y joins grandes, para que lo que se combina sea chico. <code>π<sub>nombre</sub>(ESTUDIANTE ⋈ σ<sub>materia = 'BD'</sub>(INSCRIPCION))</code> es mejor que filtrar después del join.</p>
+      <ul>
+        <li>Ignorar la compatibilidad de unión (unir relaciones de distinto grado o dominio).</li>
+        <li>Confundir join con producto: un <code>FROM a, b</code> sin condición es un producto cartesiano.</li>
+        <li>Pensar fila por fila, como en un programa imperativo, en lugar de pensar en conjuntos.</li>
+      </ul>`,
     labs: [
       { type: 'sql', base: 'empresa', title: 'Departamentos que no tienen proyectos', consigna: '<p>Traducí la diferencia a SQL (con <code>EXCEPT</code> o con <code>NOT IN</code>). Mostrá id y nombre.</p>',
         inicial: 'SELECT d.id, d.nombre\nFROM departamento d\nWHERE ',

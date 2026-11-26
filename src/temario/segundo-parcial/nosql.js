@@ -26,6 +26,16 @@ L.push(
       ])}
       ${lab(0)}
 
+      <h2>Otros tipos que vas a escuchar</h2>
+      ${table(['Tipo', 'Qué es', 'Ejemplos'], [
+        ['En memoria', 'Datos en RAM, con latencia de microsegundos; para cachés y datos temporales.', 'Redis, Memcached'],
+        ['Columnar (analítica)', 'Guarda los valores de cada columna juntos en disco: una consulta lee solo las columnas que necesita. Ideal para OLAP.', 'BigQuery, Snowflake, ClickHouse'],
+        ['Vectorial', 'Guarda vectores de alta dimensión (embeddings) que representan el significado de textos o imágenes, y busca por similitud. Es la base del RAG (generación aumentada por recuperación) que usan los asistentes de IA para responder con documentos propios.', 'pgvector, Pinecone, Milvus'],
+        ['NewSQL', 'Relacionales con ACID que escalan horizontalmente como las NoSQL.', 'CockroachDB, Spanner'],
+      ])}
+      ${table(['SQL', 'MongoDB', 'DynamoDB', 'Cassandra'], [['Tabla', 'Colección', 'Tabla', 'Tabla'], ['Fila', 'Documento', 'Ítem', 'Fila'], ['Columna', 'Campo', 'Atributo', 'Columna'], ['Clave primaria', '_id (ObjectId)', 'Partition key', 'Primary key']])}
+      <p>Y un término de programación que aparece todo el tiempo: un <strong>ORM</strong> (Object-Relational Mapping) traduce objetos del código a filas de tablas y viceversa (Entity Framework, Hibernate, SQLAlchemy).</p>
+
       <h2>Un documento contra tablas</h2>
       ${sql(`{
   "cliente": "Juan Pérez",
@@ -72,6 +82,10 @@ db.access_logs.aggregate([{ $group: { _id: "$socio", checkins: { $sum: 1 } } },
       ${table(['Letra', 'Propiedad', 'Significado'], [['C', 'Consistencia', 'Todos los nodos ven el mismo dato al mismo tiempo.'], ['A', 'Disponibilidad', 'Toda petición recibe respuesta.'], ['P', 'Tolerancia a particiones', 'El sistema sigue funcionando aunque se corte la red entre nodos.']])}
       <p>Como en un sistema distribuido las particiones ocurren, la elección real es C o A durante la partición. <strong>BASE</strong> (Basically Available, Soft state, Eventual consistency) elige disponibilidad: las réplicas pueden diferir un tiempo y terminan coincidiendo.</p>
       ${table(['', 'Relacional', 'NoSQL'], [['Modelo', 'Fijo, tablas normalizadas.', 'Flexible, orientado al uso.'], ['Garantías', 'ACID.', 'BASE, consistencia eventual (hoy muchas ofrecen transacciones).'], ['Escala', 'Vertical (principalmente).', 'Horizontal.'], ['Casos', 'Bancos, ERP, facturación.', 'Redes sociales, catálogos, logs, IoT.']])}
+
+      <h2>OLTP contra OLAP</h2>
+      ${table(['', 'OLTP (transaccional)', 'OLAP (analítico)'], [['Consultas', 'Cortas y simples, de lectura y escritura.', 'Complejas y largas, de lectura.'], ['Datos', 'En tiempo real.', 'Históricos, cargados por lotes.'], ['Almacenamiento', 'Orientado a filas.', 'Orientado a columnas.'], ['Objetivo', 'Baja latencia y alta concurrencia.', 'Recorrer volúmenes masivos rápido.'], ['Ejemplo', 'Un pago, el saldo de una cuenta.', 'El tablero de ventas anuales.']])}
+      <p>Las transacciones no siempre hacen falta: logs de eventos (se tolera perder alguno), cachés y métricas analíticas viven bien con consistencia eventual. Y hoy MongoDB (desde la 4.0), DynamoDB y CockroachDB ofrecen transacciones ACID, parciales o completas.</p>
 
       <h2>Persistencia políglota: el caso FitChain (TP 5)</h2>
       ${table(['Dato', 'Motor', 'Por qué'], [['Socios, membresías, facturas, pagos', 'PostgreSQL', 'Integridad referencial y transacciones ACID: es dinero.'], ['Rutinas de entrenamiento', 'MongoDB', 'Estructura variable por socio.'], ['Logs de acceso (check-in)', 'MongoDB', 'Miles de escrituras por día, sin relaciones complejas.'], ['Mediciones corporales e IoT de equipos', 'MongoDB (series temporales)', 'Campos variables y alto volumen.']])}

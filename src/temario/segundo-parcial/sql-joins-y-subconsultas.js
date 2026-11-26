@@ -186,7 +186,11 @@ DELETE FROM proveedores;                                        -- ¡todas las f
       ${lab(0)}
       <p>Ejercicio 4: corregir el apellido del autor 13.</p>
       ${lab(1)}
-      ${lab(2)}`,
+      ${lab(2)}
+
+      <h2>Las consignas SQL del trabajo final integrador</h2>
+      <p>El TFI pide integrar los TP en una sola base y resolver consultas como estas (tomadas de un TFI de la comisión 3K2 que compartió Daniel Escalante). Resolvelas sobre la base empresa; tomá como fecha de hoy el 30/11/2025.</p>
+      ${lab(3)}${lab(4)}${lab(5)}${lab(6)}`,
     labs: [
       { type: 'sql', base: 'biblioteca', title: 'Práctica 3: borrar los autores chilenos', consigna: '<p>Primero ejecutá el DELETE solo y leé el error. Después borrá antes sus filas de LIBRO_AUTOR (o explicá por qué convendría ON DELETE CASCADE).</p>',
         inicial: "DELETE FROM autores WHERE nacionalidad = 'Chileno';",
@@ -198,6 +202,14 @@ DELETE FROM proveedores;                                        -- ¡todas las f
       { type: 'sql', base: 'empresa', title: 'TP 3, 4a: aumento del 15 % a IT', consigna: '<p>Aumentá un 15 % el salario de los empleados del departamento llamado “IT” (usá una subconsulta para encontrar su id).</p>',
         solucion: "UPDATE empleado SET salario = salario * 1.15\nWHERE depto_id = (SELECT id FROM departamento WHERE nombre = 'IT');",
         verificar: 'SELECT dni, salario FROM empleado ORDER BY dni;' },
+      { type: 'sql', base: 'empresa', title: 'TFI 1: artículos con stock mayor a 1000', consigna: '<p>Código, descripción, stock y stock de seguridad (mínimo).</p>',
+        solucion: 'SELECT codigo, descripcion, stock, stock_minimo\nFROM articulo\nWHERE stock > 1000;' },
+      { type: 'sql', base: 'empresa', title: 'TFI 2: clientes y proveedores en un solo informe', consigna: '<p>Un listado con tipo (Cliente o Proveedor), CUIT, razón social y provincia. Pista: UNION, con columnas compatibles.</p>',
+        solucion: "SELECT 'Cliente' AS tipo, cuit, razon_social, provincia FROM cliente\nUNION\nSELECT 'Proveedor', cuit, razon_social, provincia FROM proveedor\nORDER BY provincia, razon_social;" },
+      { type: 'sql', base: 'empresa', title: 'TFI 3: más de 10 años de antigüedad y sueldo bajo', consigna: '<p>Empleados con más de 10 años de antigüedad al 30/11/2025 y salario menor a $750.000.</p>',
+        solucion: "SELECT dni, apellido, fecha_ingreso, salario\nFROM empleado\nWHERE fecha_ingreso < date('2025-11-30', '-10 years')\n  AND salario < 750000;" },
+      { type: 'sql', base: 'empresa', title: 'TFI 4: aumento del 35 % a esos empleados', consigna: '<p>Con la condición de la consulta anterior, aumentales el sueldo un 35 %.</p>',
+        solucion: "UPDATE empleado SET salario = salario * 1.35\nWHERE fecha_ingreso < date('2025-11-30', '-10 years')\n  AND salario < 750000;", verificar: 'SELECT dni, salario FROM empleado ORDER BY dni;' },
     ],
     exercises: [
       { title: 'INSERT, UPDATE y DELETE del TP 3', official: '3.4', level: 2,

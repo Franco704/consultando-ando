@@ -1,5 +1,5 @@
 /* Unidad VI (parte II): formas normales superiores. Diapositivas "Unidad VI - Parte II" (2024) y TP 2, ejercicio 8. */
-import { note, def, table, lab, esquema, rel } from '../redaccion.js';
+import { note, def, table, lab, esquema, rel, sql } from '../redaccion.js';
 
 const L = [];
 L.push(
@@ -96,6 +96,60 @@ L.push(
       { q: 'En DK/NF, toda restricción debe ser consecuencia de:', o: ['Las claves y los dominios', 'Las dependencias multivaluadas', 'Los disparadores (triggers)', 'Las vistas'], a: 0, e: 'Fagin, 1981.' },
     ],
     sources: [{ title: 'Diapositivas Unidad VI, parte II', ref: 'Gestión de Datos 2024', points: ['4FN, 5FN y DK/NF con sus ejemplos.'] }],
+  },
+  {
+    id: 'antipatrones',
+    module: 'm9',
+    title: 'Antipatrones de diseño',
+    keywords: 'antipatrón EAV entity attribute value OTLT one true lookup table tabla única de referencias god table tabla dios desnormalización prematura columna disfrazada CSV JSON en una columna Knuth optimización prematura OLAP data warehouse',
+    tldr: 'Un <mark>antipatrón</mark> es una solución que parece práctica y trae más problemas de los que resuelve. <strong>EAV</strong> guarda cada atributo como una fila (entidad, atributo, valor) y pierde tipos y restricciones. La <strong>tabla única de referencias</strong> (OTLT) mete todos los códigos en una tabla y pierde la integridad referencial. La <strong>tabla dios</strong> junta todo en una tabla gigante que viola todas las formas normales. La <strong>desnormalización prematura</strong> duplica datos “por rendimiento” sin haber medido. Y la <strong>columna disfrazada</strong> guarda listas (CSV o JSON) en una celda.',
+    goals: ['Reconocer los cinco antipatrones en un esquema.', 'Explicar qué forma normal o restricción rompe cada uno.', 'Proponer el diseño correcto y los casos en que el antipatrón es aceptable.'],
+    body: `
+      <h2>Columna disfrazada</h2>
+      <p>Una columna que guarda varios datos: <code>especialidades = 'Cardiología, Clínica Médica'</code>, o un CSV o un JSON con una lista. Viola la 1FN: no se puede buscar, contar ni referenciar cada valor. En clase lo dicen sin vueltas: <strong>no usar CSV ni JSON en la base; normalizar</strong>. Tampoco “nombre y apellido” en un solo campo.</p>
+
+      <h2>EAV: entidad, atributo, valor</h2>
+      ${table(['entidad', 'atributo', 'valor'], [['1', 'nombre', 'Remera'], ['1', 'color', 'Rojo'], ['1', 'talla', 'M'], ['2', 'nombre', 'Mesa'], ['2', 'peso', '5kg']])}
+      <p>Cada atributo es una fila. Sirve cuando los atributos no se conocen al diseñar (formularios configurables, historias clínicas con campos variables). El precio: todo es texto (no hay tipos ni CHECK), no se puede declarar NOT NULL ni FK sobre un atributo, y reconstruir una “fila” exige un JOIN o un PIVOT por atributo. Alternativas: subtipos (lección de jerarquías), una columna JSON en un motor que la indexe (PostgreSQL jsonb) para lo realmente variable, o una base documental.</p>
+
+      <h2>OTLT: una sola tabla de referencias</h2>
+      ${table(['tipo', 'código', 'descripción'], [['ESTADO_TURNO', '1', 'Programado'], ['ESTADO_TURNO', '2', 'Cancelado'], ['PROVINCIA', '1', 'Tucumán'], ['OBRA_SOCIAL', '1', 'OSDE']])}
+      <p>Todas las tablas de referencia en una. Problemas: la FK de TURNO apunta a la tabla general y nada impide que un turno quede con estado “Tucumán”; el tipo de cada valor es texto; no se pueden agregar columnas propias de un tipo (el porcentaje de la obra social); y cada consulta filtra por tipo. Lo correcto: <strong>una tabla de referencia por concepto</strong> (Ref_Estados_Turno, Ref_Provincias), o un CHECK o ENUM para listas cortas y fijas.</p>
+
+      <h2>Tabla dios</h2>
+      <p>Una tabla con decenas de columnas que mezcla varias entidades: cliente, factura, artículo y vendedor en cada fila. Viola masivamente 2FN y 3FN, repite datos, tiene muchas columnas en NULL, concentra los bloqueos (todas las transacciones compiten por la misma tabla), no se pueden dar permisos por partes y nada evoluciona por separado. Señales: nombres con prefijos (<code>cliente_nombre</code>, <code>articulo_desc</code>), columnas numeradas (<code>telefono1, telefono2</code>), más de la mitad de las celdas en NULL. Solución: normalizar, que es exactamente el proceso de la Unidad VI.</p>
+
+      <h2>Desnormalización prematura</h2>
+      ${sql(`-- "Los JOIN son lentos": se copian nombres en cada turno
+CREATE TABLE turno (
+  id INT PRIMARY KEY,
+  paciente_id INT, paciente_nombre VARCHAR(100),      -- duplicado
+  medico_id INT, medico_nombre VARCHAR(100),          -- duplicado
+  medico_especialidad VARCHAR(100),                   -- duplicado
+  fecha DATE, hora TIME
+);`)}
+      <p>Es la versión de bases de datos de “la optimización prematura es la raíz de todos los males” (Knuth). Cada cambio de nombre hay que propagarlo a todos los turnos, y si se olvida uno, los datos quedan inconsistentes sin aviso. Casi siempre la lentitud real era la falta de un índice. La desnormalización es legítima en un data warehouse (OLAP) o cuando <strong>se midió</strong> el problema y no hay otra solución; y entonces se hace controlada (vistas materializadas, triggers que mantienen las copias).</p>
+      ${note('No confundas desnormalizar con guardar una instantánea: copiar el precio al renglón de la factura no es redundancia, porque registra un hecho distinto (el precio de ese día). Copiar el nombre del paciente en el turno sí lo es.', 'warn')}
+      ${lab(0)}`,
+    labs: [
+      { type: 'classify', title: '¿Qué antipatrón es?', buckets: ['Columna disfrazada', 'EAV', 'Tabla única de referencias', 'Tabla dios', 'Desnormalización prematura'], items: [
+        { t: 'PRODUCTO_ATRIBUTO(id_producto, nombre_atributo, valor) para todos los datos de todos los productos.', b: 1 },
+        { t: 'REFERENCIAS(tipo, codigo, descripcion) con provincias, estados y monedas.', b: 2 },
+        { t: 'Una columna etiquetas con "oferta;nuevo;importado".', b: 0 },
+        { t: 'VENTAS con 80 columnas: datos del cliente, del vendedor, de la sucursal y del artículo en cada fila.', b: 3 },
+        { t: 'Copiar el nombre del cliente en cada factura porque “el JOIN tarda”, sin haber medido.', b: 4 },
+        { t: 'Una columna JSON con la lista de medicamentos de la consulta.', b: 0 },
+      ] },
+    ],
+    quiz: [
+      { q: '¿Qué pierde el diseño EAV?', o: ['Los tipos de dato y las restricciones por atributo', 'La posibilidad de guardar atributos nuevos', 'La clave de la entidad', 'La posibilidad de usar SQL'], a: 0, e: 'Todo valor es texto en una misma columna: no hay CHECK, NOT NULL ni FK por atributo.' },
+      { q: 'El problema principal de una tabla única de referencias es:', o: ['La FK no puede impedir que un código de otro tipo quede asignado', 'Que ocupa más espacio en disco', 'Que no admite índices', 'Que viola la 4FN'], a: 0, e: 'Un turno podría quedar con un “estado” que en realidad es una provincia.' },
+      { q: 'Guardar “Cardiología, Clínica Médica” en una celda viola:', o: ['La 1FN', 'La 3FN', 'La FNBC', 'La integridad referencial'], a: 0, e: 'No es atómico: es una columna disfrazada.' },
+      { q: '¿Cuándo es legítimo desnormalizar?', o: ['Cuando se midió un problema de rendimiento real, o en un data warehouse', 'Siempre que haya más de tres JOIN', 'Al diseñar el modelo, para ganar tiempo', 'Nunca'], a: 0, e: 'Lo prematuro es hacerlo sin evidencia.' },
+      { q: 'Copiar el precio del artículo en el renglón de la factura es:', o: ['Correcto: registra el precio de ese momento', 'Desnormalización prematura', 'Una columna disfrazada', 'Una violación de 2FN'], a: 0, e: 'Es un dato distinto (una instantánea), no una copia redundante.' },
+    ],
+    sources: [{ title: 'Antipatrones de bases de datos', ref: 'Apuntes de Daniel Escalante', points: ['EAV, One True Lookup Table, God Table y desnormalización prematura, con ejemplos y alternativas.'] },
+      { title: 'Notas de clase', ref: 'Daniel Escalante, 3K3', points: ['No usar CSV ni JSON en columnas; columna disfrazada.'] }],
   },
 );
 export default L;

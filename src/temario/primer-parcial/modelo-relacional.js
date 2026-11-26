@@ -55,6 +55,17 @@ L.push(
       ${def('Integridad referencial', 'Todo valor de una clave foránea debe existir como clave primaria en la tabla referenciada, o ser NULL.')}
       <p>Probalo: la base de la biblioteca tiene las claves foráneas activadas. Intentá cargar un ejemplar de un libro que no existe.</p>
       ${lab(0)}
+      <h2>Las reglas de Codd</h2>
+      <p>En 1985 Codd publicó 13 reglas (de la 0 a la 12) para decidir si un SGBD es realmente relacional. Las que aparecen en los resúmenes de la materia:</p>
+      ${table(['N.º', 'Regla', 'Qué exige'], [
+        ['0', 'Fundamental', 'Todo se gestiona con las capacidades relacionales del sistema.'],
+        ['1', 'Información', 'Todo dato se representa como valores en tablas (incluido el catálogo).'],
+        ['2', 'Acceso garantizado', 'Cada dato es accesible con tabla + clave primaria + columna.'],
+        ['3', 'Tratamiento de nulos', 'NULL se maneja sistemáticamente, distinto de cero o de vacío.'],
+        ['6', 'Actualización de vistas', 'Las vistas teóricamente actualizables se pueden actualizar.'],
+        ['8 y 9', 'Independencia física y lógica', 'Los cambios físicos o lógicos no afectan a las aplicaciones.'],
+        ['12', 'No subversión', 'No se pueden saltear las reglas de integridad con un lenguaje de bajo nivel.'],
+      ])}
       <p>Notación de la cátedra para los esquemas (clave primaria subrayada, foránea con flecha):</p>
       ${esquema('LIBROS(_cod_libro, titulo, cant_paginas, fecha_edicion, cod_editorial→EDITORIALES, genero)', 'EJEMPLARES(_cod_ejemplar, cod_libro→LIBROS, disponible, cant_dias)')}`,
     labs: [
@@ -158,6 +169,86 @@ L.push(
       { q: 'La relación débil (rombo doble) en el pasaje:', o: ['No genera ninguna tabla', 'Genera una tabla con las dos claves', 'Genera una clave foránea en la fuerte', 'Se transforma en un atributo derivado'], a: 0, e: 'Así lo dicen las diapositivas: resulta innecesaria.' },
     ],
     sources: [{ title: 'Diapositivas “Transformación del Modelo Entidad-Relación al Modelo Relacional”', ref: 'Unidad IV, Gestión de Datos 2025', points: ['Entidades fuertes, compuestos, multivaluados y débiles.', 'Relaciones 1:1, 1:N, N:M y reflexivas con ejemplos.'] }],
+  },
+  {
+    id: 'jerarquias-y-referencias',
+    module: 'm6',
+    title: 'Jerarquías, tablas de referencia y criterios de diseño',
+    keywords: 'generalización especialización supertipo subtipo herencia PF clave primaria foránea total parcial disjunta solapada discriminador tabla de referencia Ref_ lookup tipificación campos derivados calculados almacenados precio histórico instantánea maestro detalle cabecera auditoría creado actualizado borrado patrón canónico hotel recepcionista chef gerente',
+    tldr: 'Una <mark>jerarquía</mark> agrupa en un <strong>supertipo</strong> lo que comparten varios <strong>subtipos</strong> (todos los empleados tienen legajo y salario; solo los chefs tienen especialidad). Se pasa al relacional con una tabla para el supertipo y una por subtipo cuya clave es a la vez primaria y foránea (<strong>PF</strong>). Los valores codificados van en <strong>tablas de referencia</strong> (Ref_). Y la cátedra pide tres criterios: <strong>no guardar campos calculables</strong>, <strong>copiar el precio</strong> al documento (es una instantánea) y modelar todo comprobante como <strong>maestro-detalle</strong>.',
+    goals: ['Modelar una jerarquía con supertipo y subtipos, total o parcial, disjunta o solapada.', 'Elegir entre las tres estrategias de pasaje al relacional.', 'Diseñar tablas de referencia y decidir qué campos derivados no se guardan.', 'Aplicar los criterios de diseño que usa la cátedra en los TP.'],
+    body: `
+      <h2>Generalización y especialización</h2>
+      <p>Cuando varias entidades comparten atributos y difieren en otros, se modela un <strong>supertipo</strong> con lo común y <strong>subtipos</strong> con lo propio: es la herencia. Dos preguntas definen la jerarquía:</p>
+      ${table(['Pregunta', 'Respuesta', 'Nombre'], [['¿Todo empleado es de algún subtipo?', 'Sí / no (hay empleados genéricos)', 'Total / parcial'], ['¿Un empleado puede ser de dos subtipos a la vez?', 'No / sí (un gerente que también es chef)', 'Disjunta (exclusiva) / solapada']])}
+
+      <h2>El ejercicio de las diapositivas 2026: empleados de un hotel</h2>
+      <p>Todos comparten legajo, nombre, apellido, fecha de nacimiento, fecha de contratación y salario base. Recepcionistas (idiomas, que pueden ser varios, y turno), personal de limpieza (sector y certificación de químicos), chefs (especialidad, años de experiencia, estrella Michelin) y gerentes (departamento, bono anual, personal a cargo). Una persona puede estar en más de un subtipo: es una jerarquía <strong>solapada</strong>.</p>
+      ${table(['Estrategia', 'Cómo queda', 'Cuándo conviene'], [
+        ['<strong>Una tabla por supertipo y una por subtipo (PF)</strong>', 'EMPLEADO con lo común; cada subtipo tiene como clave el legajo, que además es FK a EMPLEADO.', 'La opción general, y la única limpia si la jerarquía es solapada: el mismo legajo aparece en CHEF y en GERENTE.'],
+        ['Una sola tabla con discriminador', 'EMPLEADO con todas las columnas de todos los subtipos y un campo tipo.', 'Disjunta y con pocos atributos propios. Deja muchos NULL (se acerca a la “tabla dios”).'],
+        ['Solo tablas de subtipos', 'Cada subtipo repite las columnas comunes.', 'Total y disjunta, sin consultas sobre “todos los empleados”. Duplica estructura.'],
+      ])}
+      ${esquema('EMPLEADO(_legajo, nombre, apellido, fecha_nac, fecha_contratacion, salario_base)', 'RECEPCIONISTA(_legajo→EMPLEADO, cod_turno→REF_TURNO)', 'IDIOMA_RECEPCIONISTA(_legajo→RECEPCIONISTA, _cod_idioma→REF_IDIOMA)', 'LIMPIEZA(_legajo→EMPLEADO, cod_sector→REF_SECTOR, cert_quimicos)', 'CHEF(_legajo→EMPLEADO, especialidad, anio_inicio_cocina, estrella_michelin)', 'GERENTE(_legajo→EMPLEADO, cod_departamento→DEPARTAMENTO, bono_anual)')}
+      <p>El multivaluado “idiomas” se resuelve como siempre: tabla aparte con la clave del recepcionista. “Años de experiencia” y “cantidad de personal a cargo” son derivados: se calculan (desde un año de inicio y contando empleados del departamento) en lugar de guardarse.</p>
+      ${lab(0)}
+
+      <h2>Tablas de referencia</h2>
+      <p>Los valores codificados (estados, tipos, turnos, provincias) van en tablas propias, <strong>Ref_Estados_Turno(código, descripción)</strong>, y las demás tablas las referencian con una FK. Así no hay errores de tipeo, se pueden agregar valores sin tocar el esquema y se puede describir cada código. En clase lo llaman <strong>tipificación</strong>: cargar de antemano todos los valores posibles (todos los países con sus provincias), aunque todavía no se usen.</p>
+
+      <h2>Criterios de la cátedra para los TP</h2>
+      <p>Lo que se remarca al corregir los modelos (de las notas de clase de Daniel Escalante):</p>
+      <ol>
+        <li><strong>No se guardan campos calculables</strong> en la base: total de la factura, subtotales, edad. Se calculan con una consulta. En el diagrama E-R se pueden mostrar como derivados.</li>
+        <li><strong>Lo que cambia con el tiempo se copia</strong> en el documento: el precio del artículo varía, pero en la factura queda el precio de ese momento (una instantánea). No es redundancia, es otro dato.</li>
+        <li><strong>Todo documento es maestro-detalle</strong>: una cabecera con los involucrados (factura, cliente, fecha) y líneas con el objeto (artículo, cantidad, precio).</li>
+        <li>Toda tabla lleva columnas de <strong>auditoría</strong>: creado_en, actualizado_en, borrado_en (borrado lógico) y creado_por, actualizado_por, borrado_por.</li>
+        <li>Una relación N:M puede tener clave propia, pero no hace falta: alcanza con la clave compuesta. Y una tabla nacida de una relación puede guardar datos propios (el puntaje de un proveedor en cada rubro).</li>
+        <li>Si un atributo puede llegar a tener características propias, conviene hacerlo entidad desde el principio: escala mejor.</li>
+        <li>Las claves foráneas van <strong>NOT NULL</strong> salvo que la participación sea opcional.</li>
+        <li>Modelar exactamente lo que pide el enunciado: ni suponer funciones de más ni dejar detalle afuera.</li>
+      </ol>
+      ${note('El patrón canónico de Barry Williams (base de la cartilla de 34 ejercicios) dice que casi todo sistema se arma con seis piezas: <strong>clientes, eventos, productos o servicios, proveedores, documentos y ubicaciones</strong>. Al empezar un modelo, buscá esas seis en el enunciado.', 'tip')}`,
+    labs: [
+      { type: 'sql', base: `PRAGMA foreign_keys = ON;
+CREATE TABLE empleado (legajo INTEGER PRIMARY KEY, nombre TEXT NOT NULL, salario_base DECIMAL(12,2));
+CREATE TABLE chef (legajo INTEGER PRIMARY KEY REFERENCES empleado(legajo), especialidad TEXT, estrella_michelin BOOLEAN);
+CREATE TABLE gerente (legajo INTEGER PRIMARY KEY REFERENCES empleado(legajo), departamento TEXT, bono_anual DECIMAL(12,2));
+CREATE TABLE recepcionista (legajo INTEGER PRIMARY KEY REFERENCES empleado(legajo), turno TEXT CHECK (turno IN ('mañana', 'tarde', 'noche')));
+CREATE TABLE idioma_recepcionista (legajo INTEGER REFERENCES recepcionista(legajo), idioma TEXT, PRIMARY KEY (legajo, idioma));
+INSERT INTO empleado VALUES (1, 'Lucía Paz', 900000), (2, 'Marcos Díaz', 1500000), (3, 'Inés Soria', 700000), (4, 'Ramiro Gil', 650000);
+INSERT INTO chef VALUES (2, 'Cocina andina', 0), (4, 'Pastelería', 0);
+INSERT INTO gerente VALUES (2, 'Alimentos y bebidas', 300000);
+INSERT INTO recepcionista VALUES (1, 'mañana'), (3, 'noche');
+INSERT INTO idioma_recepcionista VALUES (1, 'inglés'), (1, 'portugués'), (3, 'inglés');`,
+        title: 'La jerarquía del hotel en SQL', consigna: '<p>Marcos Díaz es chef y gerente a la vez (jerarquía solapada): su legajo está en las dos tablas. Ejecutá y después probá: ¿quiénes son recepcionistas que hablan inglés? ¿Qué empleados no pertenecen a ningún subtipo?</p>',
+        inicial: "SELECT e.legajo, e.nombre,\n       c.legajo IS NOT NULL AS es_chef,\n       g.legajo IS NOT NULL AS es_gerente,\n       r.turno\nFROM empleado e\nLEFT JOIN chef c ON c.legajo = e.legajo\nLEFT JOIN gerente g ON g.legajo = e.legajo\nLEFT JOIN recepcionista r ON r.legajo = e.legajo;" },
+    ],
+    exercises: [
+      { title: 'Empleados de un hotel', tag: 'Diapositivas 2026 y cartilla, ejercicio 16', level: 2,
+        prompt: '<p>Modele la jerarquía de empleados del hotel (enunciado de la lección). Preste atención al multivaluado “idiomas” del recepcionista: ¿cómo lo resuelve en el modelo relacional?</p>',
+        solution: { explain: '<p>Supertipo EMPLEADO con los atributos comunes; subtipos RECEPCIONISTA, LIMPIEZA, CHEF y GERENTE. La jerarquía es <strong>solapada</strong> (un gerente puede haber sido chef) y <strong>parcial</strong> si hay empleados de otros puestos. Pasaje: una tabla por subtipo con el legajo como PF (es la única estrategia que admite solapamiento sin duplicar). Idiomas: tabla IDIOMA_RECEPCIONISTA(legajo, cod_idioma), con REF_IDIOMA. Turnos y sectores, a tablas de referencia. Si se quiere registrar que <em>antes</em> fue chef, conviene un historial de puestos con fecha desde y hasta. El esquema está en la lección.</p>' } },
+      { title: 'Personas en un parque temático', tag: 'Cartilla de modelado, ejercicio 13', level: 2,
+        prompt: '<p>Todas las personas tienen código, nombre, apellido, fecha de nacimiento y teléfono. Empleados: legajo, puesto, salario, fecha de ingreso. Visitantes: tipo de entrada (general, VIP, infantil), fecha de visita, país. Artistas: nombre artístico, tipo de espectáculo, horario. Una persona puede ser empleado y artista a la vez. Modele la herencia e indique cómo se propaga la clave.</p>',
+        solution: { explain: `${esquema('PERSONA(_cod_persona, nombre, apellido, fecha_nac, telefono)', 'EMPLEADO(_cod_persona→PERSONA, legajo, puesto, salario, fecha_ingreso)', 'VISITANTE(_cod_persona→PERSONA, cod_tipo_entrada→REF_TIPO_ENTRADA, cod_pais→REF_PAIS)', 'VISITA(_cod_persona→VISITANTE, _fecha_visita)', 'ARTISTA(_cod_persona→PERSONA, nombre_artistico, tipo_espectaculo, horario)', 'REF_TIPO_ENTRADA(_cod_tipo_entrada, descripcion)')}<p>La clave de PERSONA se propaga a cada subtipo como PF. Es solapada (empleado y artista): por eso no sirve una tabla única con discriminador. Legajo queda UNIQUE en EMPLEADO como clave alternativa. La fecha de visita va aparte porque un visitante vuelve.</p>` } },
+      { title: 'Categorías jerárquicas de productos', tag: 'Cartilla de modelado, ejercicio 19', level: 1,
+        prompt: '<p>Electrónica contiene Celulares y Computadoras; Computadoras contiene Notebooks y Desktops; Notebooks contiene Gamer y Ultralivianas. Cada categoría tiene código, nombre, descripción y su categoría padre (las de nivel superior no tienen). Modele la jerarquía.</p>',
+        solution: { explain: `${esquema('CATEGORIA(_cod_categoria, nombre, descripcion, cod_padre→CATEGORIA)')}<p>Relación reflexiva 1:N (“orejas de conejo”): la FK apunta a la PK de la misma tabla y admite NULL para las raíces (participación parcial). Para recorrer todo un subárbol en SQL se usa una consulta recursiva (<code>WITH RECURSIVE</code>).</p>` } },
+      { title: 'Facturación con campos derivados', tag: 'Cartilla de modelado, ejercicio 23', level: 2,
+        prompt: '<p>Facturas (número, fecha, cliente) con líneas (producto, cantidad, precio unitario). Subtotal = cantidad × precio; total = suma de subtotales; IVA = 21 % del total. Referencias: tipos de factura (A, B, C), condiciones de pago y estados. Indique qué campos son derivados y cuáles se almacenan.</p>',
+        solution: { explain: `${esquema('REF_TIPO_FACTURA(_tipo, descripcion)', 'REF_CONDICION_PAGO(_cod_condicion, descripcion, dias)', 'REF_ESTADO_FACTURA(_cod_estado, descripcion)', 'FACTURA(_numero, tipo→REF_TIPO_FACTURA, fecha_emision, cod_cliente→CLIENTE, cod_condicion→REF_CONDICION_PAGO, cod_estado→REF_ESTADO_FACTURA)', 'LINEA_FACTURA(_numero→FACTURA, _nro_linea, cod_producto→PRODUCTO, cantidad, precio_unitario)')}<p><strong>Almacenados</strong>: cantidad y precio_unitario (copiado del producto: es la instantánea del precio). <strong>Derivados</strong>, que no se guardan: subtotal_linea, total_factura y monto_iva; se calculan con <code>SUM(cantidad * precio_unitario)</code> o en una vista. Es el patrón maestro-detalle.</p>` } },
+    ],
+    quiz: [
+      { q: 'Si un empleado puede ser chef y gerente a la vez, la jerarquía es:', o: ['Solapada', 'Disjunta', 'Total', 'Reflexiva'], a: 0, e: 'Una instancia puede estar en más de un subtipo.' },
+      { q: 'En el pasaje con una tabla por subtipo, la clave del subtipo es:', o: ['La misma del supertipo, como primaria y foránea a la vez (PF)', 'Un número autoincremental propio', 'Una clave compuesta con el tipo', 'La clave del subtipo hermano'], a: 0, e: 'Así cada fila del subtipo extiende una fila del supertipo.' },
+      { q: 'Según el criterio de la cátedra, el total de una factura:', o: ['No se guarda: se calcula desde los renglones', 'Se guarda en la cabecera y se actualiza a mano', 'Se guarda en cada renglón', 'Va en una tabla de referencia'], a: 0, e: 'Es un campo calculable; en el E-R puede aparecer como derivado.' },
+      { q: '¿Por qué el renglón de la factura guarda el precio unitario aunque el artículo ya tenga precio?', o: ['Porque el precio cambia y la factura registra el de ese momento', 'Porque así se evita un JOIN', 'Porque la 3FN lo exige', 'Porque el artículo puede borrarse'], a: 0, e: 'Es una instantánea: otro dato, no redundancia.' },
+      { q: 'Una tabla Ref_Estados_Turno sirve para:', o: ['Codificar los valores posibles y referenciarlos con una FK', 'Guardar el historial de cada turno', 'Reemplazar el CHECK por un trigger', 'Calcular el estado actual del turno'], a: 0, e: 'Evita errores de tipeo y permite describir cada código.' },
+      { q: 'Una tabla única con discriminador conviene cuando la jerarquía es:', o: ['Disjunta y con pocos atributos propios', 'Solapada y con muchos atributos', 'Parcial y solapada', 'Reflexiva'], a: 0, e: 'Si no, quedan muchos NULL o filas duplicadas.' },
+    ],
+    sources: [{ title: 'Diapositivas Unidad IV 2026', ref: 'Gestión de Datos 2026', points: ['Ejercicio “Empleados de un hotel”.'] },
+      { title: 'Cartilla de ejercicios de modelado de datos', ref: 'Basada en “Data Modeling by Example”, Barry Williams (2012). Compartida por Daniel Escalante', points: ['Herencia con PF, tablas de referencia, relaciones recursivas, campos derivados y patrón canónico.'] },
+      { title: 'Notas de clase de Daniel Escalante', ref: 'Clase práctica del TP 1, 3K3', points: ['Criterios de diseño: campos calculables, instantáneas, maestro-detalle, auditoría, FK NOT NULL.'] }],
   },
 );
 export default L;

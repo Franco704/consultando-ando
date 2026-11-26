@@ -65,6 +65,9 @@ L.push(
       ])}
       ${fig(atributos, 'Los cuatro tipos de atributo en la entidad EMPLEADO.')}
 
+      <h2>Abstracción</h2>
+      <p>Modelar es abstraer: aislar las propiedades que interesan e ignorar el resto. Tres abstracciones del modelo: la <strong>clasificación</strong> (una clase de entidad agrupa objetos con propiedades comunes), la <strong>interrelación</strong> (una clase de hechos que vinculan entidades) y la <strong>agregación de atributos</strong> (los valores que describen a las entidades o a las interrelaciones).</p>
+
       <h2>Entidad fuerte y entidad débil</h2>
       ${table(['Entidad fuerte', 'Entidad débil'], [['Tiene identificador propio y existe de manera independiente: PROVEEDOR(id_proveedor, nombre).', 'No puede existir en la base a menos que exista otra entidad, la fuerte, a la que le debe su existencia. Se identifica con su identificador parcial más el de la fuerte: FAMILIAR se identifica por (id_empleado, id_familiar).'], ['Rectángulo simple.', 'Rectángulo doble, unida por un rombo doble (relación débil o identificadora).']])}
       ${lab(0)}`,

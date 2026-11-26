@@ -4,6 +4,23 @@ import { table, sql } from '../temario/redaccion.js';
 
 export const PROYECTOS = [
   {
+    id: 'cartilla',
+    titulo: 'Cartilla de modelado: 34 ejercicios',
+    unidades: 'III y IV', nivel: 2, horas: '20 a 30 h',
+    resumen: 'La cartilla de ejercicios de modelado basada en “Data Modeling by Example” de Barry Williams, que compartió Daniel Escalante: 34 enunciados en seis secciones de dificultad creciente, desde una biblioteca municipal hasta un destino turístico con todos los patrones.',
+    contexto: '<p>Para cada ejercicio: identificá entidades, atributos y claves primarias; resolvé las N:M con entidades asociativas; modelá la herencia con supertipos y subtipos (clave PF); agregá tablas de referencia (Ref_) para los valores codificados; marcá los campos derivados; y dibujá el diagrama completo. Los ejercicios 13, 16, 19 y 23 están resueltos en la lección <a href="#/jerarquias-y-referencias">Jerarquías, tablas de referencia y criterios de diseño</a>.</p>',
+    hitos: [
+      { t: 'Sección 1: fundamentos (ejercicios 1 a 6)', d: 'Biblioteca municipal, veterinaria de barrio, estacionamiento privado, registro de estudiantes, tienda de ropa online (N:M con precio al momento de la compra) y club deportivo.' },
+      { t: 'Sección 2: relaciones y claves foráneas (7 a 12)', d: 'Turismo en una ciudad histórica (Ref_Tipos_Establecimiento), aerolínea regional, festival de música, turnos de hospital (Ref_Estados_Turno), cadena de restaurantes y plataforma de cursos (inscripciones y reseñas son asociativas distintas).' },
+      { t: 'Sección 3: herencia (13 a 18)', d: 'Parque temático (solapada: empleado y artista), flota de transporte, cuentas bancarias, empleados de hotel (idiomas multivaluados), inmobiliaria y tienda de electrónica.' },
+      { t: 'Sección 4: relaciones recursivas (19 a 22)', d: 'Categorías de productos, organigrama (el CEO sin jefe), ubicaciones geográficas y recetas con subrecetas (recursiva N:M con cantidad).' },
+      { t: 'Sección 5: campos derivados y referencias (23 a 25)', d: 'Facturación (subtotal, total e IVA derivados), recursos humanos (antigüedad y salario con antigüedad) y plataforma de streaming.' },
+      { t: 'Sección 6: patrones y modelos complejos (26 a 34)', d: 'Reservas hoteleras con ciclo de estados, clínica integral, logística, eventos culturales con herencia doble, el modelo canónico de una agencia de viajes (clientes, eventos, productos, proveedores, documentos y ubicaciones), red social de recetas, sistema universitario, gestión de proyectos de software y destino turístico integral.' },
+    ],
+    entregables: ['Un diagrama E-R por ejercicio, con PK, FK, PF, tablas Ref_ y campos derivados señalados.', 'El esquema relacional de al menos un ejercicio por sección.'],
+    rubrica: [['Entidades, atributos y claves', 25], ['Relaciones y entidades asociativas', 25], ['Herencia y recursivas', 25], ['Referencias y derivados', 15], ['Presentación', 10]],
+  },
+  {
     id: 'biblioteca',
     titulo: 'La biblioteca, de punta a punta',
     unidades: 'III a VII', nivel: 1, horas: '6 a 8 h', consola: 'biblioteca',

@@ -11,6 +11,12 @@ const EJEMPLOS = {
     ['Autores por nacionalidad', 'SELECT nacionalidad, COUNT(*) AS cantidad\nFROM autores\nGROUP BY nacionalidad\nORDER BY nacionalidad;'],
     ['Libros con más de dos autores', 'SELECT l.titulo, COUNT(*) AS autores\nFROM libros l\nJOIN libro_autor la ON la.cod_libro = l.cod_libro\nGROUP BY l.cod_libro, l.titulo\nHAVING COUNT(*) > 2;'],
   ],
+  peliculas: [
+    ['Todas las películas', 'SELECT * FROM peliculas;'],
+    ['Las de John Lasseter', "SELECT titulo, anio FROM peliculas WHERE director = 'John Lasseter' ORDER BY anio;"],
+    ['Recaudación total', 'SELECT p.titulo, t.ventas_eeuu + t.ventas_resto AS total\nFROM peliculas p JOIN taquilla t ON t.pelicula_id = p.id\nORDER BY total DESC;'],
+    ['Sin taquilla cargada', 'SELECT p.titulo FROM peliculas p\nLEFT JOIN taquilla t ON t.pelicula_id = p.id\nWHERE t.pelicula_id IS NULL;'],
+  ],
   empresa: [
     ['Empleados con su departamento', 'SELECT e.apellido, e.nombre, d.nombre AS departamento\nFROM empleado e\nLEFT JOIN departamento d ON d.id = e.depto_id\nORDER BY e.apellido;'],
     ['Salarios por departamento', 'SELECT d.nombre, COUNT(e.dni) AS empleados,\n       AVG(e.salario) AS promedio, MIN(e.salario) AS minimo, MAX(e.salario) AS maximo\nFROM departamento d\nLEFT JOIN empleado e ON e.depto_id = d.id\nGROUP BY d.id, d.nombre;'],

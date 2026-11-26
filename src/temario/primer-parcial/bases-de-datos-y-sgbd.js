@@ -45,11 +45,18 @@ L.push(
         ['Siglo XIX', 'Charles Babbage diseña la máquina de diferencias y la máquina analítica.'],
         ['1884-1890', 'Herman Hollerith y la máquina perforadora de tarjetas: el censo de EE. UU. de 1890 se procesa en 2 años y medio (el anterior tardó 7).'],
         ['Años 50', 'Cintas magnéticas para automatizar la información y hacer respaldos.'],
+        ['1963', 'El término “base de datos” se usa por primera vez en un simposio en California, como un conjunto de información relacionada y estructurada.'],
         ['Años 60', 'Bases de datos jerárquicas y en red. IBM y American Airlines crean SABRE (reservas). General Electric desarrolla IDS; la conferencia CODASYL da uno de los primeros estándares.'],
         ['1970', 'Edgar F. Codd (IBM, San José) publica “A Relational Model of Data for Large Shared Data Banks”: nace el modelo relacional.'],
         ['Años 70', 'IBM desarrolla SEQUEL (luego SQL) en el proyecto System R.'],
         ['Años 80', 'Comercialización de los sistemas relacionales; SQL se vuelve el estándar de la industria (ANSI 1986).'],
         ['Años 90 en adelante', 'Bases de datos orientadas a objetos, data warehouse, y luego NoSQL para big data.'],
+      ])}
+      <h2>Tres preguntas que se toman de memoria</h2>
+      ${table(['Concepto', 'Definición'], [
+        ['Habeas data', 'El derecho de toda persona a conocer, corregir, actualizar o pedir la eliminación de sus datos personales en bases públicas o privadas. En Argentina lo regula la Ley 25.326 de Protección de Datos Personales.'],
+        ['Data warehouse', 'Un almacén que centraliza datos históricos de distintas fuentes, optimizado para analizar (OLAP) y no para operar.'],
+        ['Data mining', 'El proceso de analizar grandes volúmenes de datos para descubrir patrones y conocimiento que no son evidentes.'],
       ])}
       <p>La <strong>VLDB Foundation</strong> (Very Large Database) promueve el trabajo académico sobre grandes bases de datos: calidad de datos, datos inciertos, redes de sensores, inteligencia de negocios en tiempo real, XML, seguridad y datos semánticos.</p>`,
     labs: [

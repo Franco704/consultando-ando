@@ -128,5 +128,47 @@ GROUP BY d.id, d.nombre;`) + '<p>Con LEFT JOIN, un departamento sin empleados ap
     ],
     sources: [{ title: 'Diapositivas Unidad VII, parte II', ref: 'Gestión de Datos 2024', points: ['GROUP BY, funciones de agrupamiento y HAVING.'] }, { title: 'Práctica de SQL', ref: 'Cátedra Gestión de Datos', points: ['Ejercicios 5.3 y 5.4.'] }],
   },
+  {
+    id: 'practica-progresiva',
+    module: 'm11',
+    title: 'Práctica progresiva con películas',
+    keywords: 'práctica SQLBolt RollingCode películas Pixar taquilla SELECT WHERE LIKE ORDER BY LIMIT DISTINCT JOIN LEFT JOIN GROUP BY AVG expresiones INSERT UPDATE DELETE ejercicios progresivos',
+    tldr: 'Doce ejercicios cortos, de menor a mayor, sobre una base chica y conocida: las películas de Pixar y su taquilla. Es la progresión de <mark>SQLBolt</mark> que la presentación “Aprender SQL” tradujo al castellano, ahora con un motor real y corrección automática. Ideal para arrancar antes de la biblioteca y la empresa.',
+    goals: ['Escribir consultas simples sin miedo, de una en una.', 'Combinar las dos tablas con JOIN y LEFT JOIN.', 'Agrupar, calcular expresiones y modificar datos.'],
+    body: `
+      <h2>La base</h2>
+      <p><code>peliculas(id, titulo, director, anio, minutos)</code> y <code>taquilla(pelicula_id, puntaje, ventas_eeuu, ventas_resto)</code>, en millones de dólares. Abrí el esquema en cualquier ejercicio. Una de las películas no tiene taquilla cargada: vas a necesitar un LEFT JOIN para encontrarla.</p>
+      <h2>Consultas de una tabla</h2>
+      ${lab(0)}${lab(1)}${lab(2)}${lab(3)}${lab(4)}${lab(5)}
+      <h2>Dos tablas</h2>
+      ${lab(6)}${lab(7)}${lab(8)}
+      <h2>Agrupar y calcular</h2>
+      ${lab(9)}
+      <h2>Modificar datos</h2>
+      ${lab(10)}${lab(11)}`,
+    labs: [
+      { type: 'sql', base: 'peliculas', title: '1. Título y año de cada película', solucion: 'SELECT titulo, anio FROM peliculas;' },
+      { type: 'sql', base: 'peliculas', title: '2. Las estrenadas entre 2000 y 2010', consigna: '<p>Título y año, extremos incluidos.</p>', solucion: 'SELECT titulo, anio FROM peliculas WHERE anio BETWEEN 2000 AND 2010;' },
+      { type: 'sql', base: 'peliculas', title: '3. Las cinco primeras de Pixar', consigna: '<p>Título y año de las cinco más antiguas, en orden de estreno.</p>', solucion: 'SELECT titulo, anio FROM peliculas ORDER BY anio LIMIT 5;' },
+      { type: 'sql', base: 'peliculas', title: '4. Todas las de Toy Story', solucion: "SELECT * FROM peliculas WHERE titulo LIKE 'Toy Story%';" },
+      { type: 'sql', base: 'peliculas', title: '5. Los directores, sin repetir y ordenados', solucion: 'SELECT DISTINCT director FROM peliculas ORDER BY director;' },
+      { type: 'sql', base: 'peliculas', title: '6. Las que no dirigió John Lasseter, de la más larga a la más corta', consigna: '<p>Título y minutos.</p>', solucion: "SELECT titulo, minutos FROM peliculas WHERE director <> 'John Lasseter' ORDER BY minutos DESC;" },
+      { type: 'sql', base: 'peliculas', title: '7. Puntaje de cada película', consigna: '<p>Título y puntaje, de mayor a menor puntaje.</p>', solucion: 'SELECT p.titulo, t.puntaje FROM peliculas p JOIN taquilla t ON t.pelicula_id = p.id ORDER BY t.puntaje DESC;' },
+      { type: 'sql', base: 'peliculas', title: '8. Las que vendieron más afuera que en EE. UU.', consigna: '<p>Título, ventas en EE. UU. y en el resto del mundo.</p>', solucion: 'SELECT p.titulo, t.ventas_eeuu, t.ventas_resto FROM peliculas p JOIN taquilla t ON t.pelicula_id = p.id WHERE t.ventas_resto > t.ventas_eeuu;' },
+      { type: 'sql', base: 'peliculas', title: '9. La que no tiene taquilla', consigna: '<p>Título de las películas sin fila en taquilla.</p>', solucion: 'SELECT p.titulo FROM peliculas p LEFT JOIN taquilla t ON t.pelicula_id = p.id WHERE t.pelicula_id IS NULL;' },
+      { type: 'sql', base: 'peliculas', title: '10. Puntaje promedio y recaudación total por director', consigna: '<p>Director, cantidad de películas, puntaje promedio y total vendido (EE. UU. + resto), ordenado por total descendente.</p>',
+        solucion: 'SELECT p.director, COUNT(*) AS peliculas, AVG(t.puntaje) AS puntaje, SUM(t.ventas_eeuu + t.ventas_resto) AS total\nFROM peliculas p JOIN taquilla t ON t.pelicula_id = p.id\nGROUP BY p.director\nORDER BY total DESC;' },
+      { type: 'sql', base: 'peliculas', title: '11. Corregir un dato', consigna: '<p>“Bichos” figura dirigida solo por John Lasseter, pero la codirigió Andrew Stanton. Cambiá su director por “John Lasseter y Andrew Stanton”.</p>',
+        solucion: "UPDATE peliculas SET director = 'John Lasseter y Andrew Stanton' WHERE id = 2;", verificar: 'SELECT id, director FROM peliculas ORDER BY id;' },
+      { type: 'sql', base: 'peliculas', title: '12. Borrar las anteriores a 2005', consigna: '<p>La tabla taquilla tiene ON DELETE CASCADE: fijate qué pasa con sus filas.</p>',
+        solucion: 'DELETE FROM peliculas WHERE anio < 2005;', verificar: 'SELECT (SELECT COUNT(*) FROM peliculas) AS peliculas, (SELECT COUNT(*) FROM taquilla) AS taquilla;' },
+    ],
+    quiz: [
+      { q: '¿Qué devuelve <code>SELECT DISTINCT director FROM peliculas</code> si John Lasseter dirigió cuatro?', o: ['Una sola fila para John Lasseter', 'Cuatro filas para John Lasseter', 'Error, porque director no es clave', 'Solo los directores con una película'], a: 0, e: 'DISTINCT elimina las filas repetidas.' },
+      { q: 'Para encontrar películas sin taquilla hace falta:', o: ['LEFT JOIN y filtrar las que quedan con NULL', 'INNER JOIN', 'GROUP BY por película', 'ORDER BY puntaje'], a: 0, e: 'El INNER JOIN las descartaría.' },
+      { q: '<code>ORDER BY anio LIMIT 5</code> devuelve:', o: ['Las cinco más antiguas', 'Las cinco más nuevas', 'Cinco al azar', 'Las películas del año 5'], a: 0, e: 'ASC por defecto, después LIMIT.' },
+    ],
+    sources: [{ title: 'Aprender SQL con SQLBolt', ref: 'Presentación de RollingCode School, compartida por Daniel Escalante', points: ['Lecciones progresivas sobre la base de películas de Pixar, traducidas al castellano.'] }],
+  },
 );
 export default L;
