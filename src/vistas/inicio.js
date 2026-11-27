@@ -61,7 +61,7 @@ export function vistaInicio(main) {
           <li><a href="#/proyectos">${icono('proyectos', 26)}<strong>Proyectos</strong><span>${PROYECTOS.length} trabajos guiados por hitos, de la biblioteca al integrador FitChain.</span></a></li>
           <li><a href="#/integral">${icono('integral', 26)}<strong>Integral</strong><span>${PREGUNTAS_INTEGRAL.length} preguntas difíciles que cruzan unidades, con reloj de 90 minutos.</span></a></li>
           <li><a href="#/fichas">${icono('fichas', 26)}<strong>Fichas</strong><span>Lo que se pide de memoria: ACID, formas normales, acciones referenciales.</span></a></li>
-          <li><a href="#/apuntes">${icono('apuntes', 26)}<strong>Apuntes de Juana Vicente</strong><span>Apuntes y resumen en PDF de la cursada 2026.</span></a></li>
+          <li><a href="#/apuntes">${icono('apuntes', 26)}<strong>Apuntes de compañeros</strong><span>Apuntes y resúmenes en PDF de Juana Vicente y Malena Musumeci.</span></a></li>
           <li><a href="#/repaso">${icono('repasar', 26)}<strong>Repasar</strong><span>${n(PREGUNTAS.length)} preguntas en las lecciones; las que fallás vuelven acá.</span></a></li>
         </ul>
       </section>

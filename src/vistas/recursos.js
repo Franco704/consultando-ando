@@ -65,16 +65,22 @@ export function vistaFichas(main) {
 
 // Apuntes en PDF que compartieron otros estudiantes (se sirven tal cual desde apuntes/)
 const APUNTES = [
-  ['apuntes/juana-vicente-apuntes.pdf', 'Apuntes de clase', '29 páginas. La teoría de la cursada desde la Unidad 1: medios de almacenamiento, archivos y organizaciones.', '1,4 MB'],
-  ['apuntes/juana-vicente-resumen-primer-parcial.pdf', 'Resumen: primer parcial', '24 páginas. Unidades 1 a 6: medios de almacenamiento, introducción a las bases de datos, pasaje del modelo Entidad-Relación al relacional, álgebra relacional y normalización.', '3,1 MB'],
+  { autor: 'Juana Vicente', pdfs: [
+    ['apuntes/juana-vicente-apuntes.pdf', 'Apuntes de clase', '29 páginas. La teoría de la cursada desde la Unidad 1: medios de almacenamiento, archivos y organizaciones.', '1,4 MB'],
+    ['apuntes/juana-vicente-resumen-primer-parcial.pdf', 'Resumen: primer parcial', '24 páginas. Unidades 1 a 6: medios de almacenamiento, introducción a las bases de datos, pasaje del modelo Entidad-Relación al relacional, álgebra relacional y normalización.', '3,1 MB'],
+  ] },
+  { autor: 'Malena Musumeci', pdfs: [
+    ['apuntes/malena-musumeci-resumen-segundo-parcial.pdf', 'Resumen: segundo parcial', '20 páginas. Normalización y sus anomalías, SQL (DDL, DML y consultas), seguridad (amenazas, contramedidas, control de acceso DAC y MAC) y recuperación con backups y log de transacciones.', '1,1 MB'],
+  ] },
 ];
 
 export function vistaApuntes(main) {
   document.title = 'Apuntes, Consultando Ando';
   main.innerHTML = `
     <article class="lesson apuntes">
-      <h1>Apuntes de Juana Vicente</h1>
-      <p class="tldr">Los apuntes de clase y el resumen para el primer parcial que armó <b>Juana Vicente</b> cursando Gestión de Datos en 2026, y que compartió para esta guía. Ante cualquier diferencia, valen la cátedra y las lecciones de la guía. ¡Gracias, Juana!</p>
-      <ul class="herr">${APUNTES.map(([h, t, d, peso]) => `<li><a href="${h}" target="_blank" rel="noopener">${icono('apuntes', 26)}<strong>${t}</strong><span>${d} PDF, ${peso}.</span></a></li>`).join('')}</ul>
+      <h1>Apuntes de compañeros</h1>
+      <p class="tldr">Apuntes y resúmenes en PDF que armaron otros estudiantes cursando Gestión de Datos y que compartieron para esta guía. Ante cualquier diferencia, valen la cátedra y las lecciones de la guía. ¡Gracias, ${APUNTES.map((a) => a.autor.split(' ')[0]).join(' y ')}!</p>
+      ${APUNTES.map(({ autor, pdfs }) => `<section><h2>${autor}</h2>
+      <ul class="herr">${pdfs.map(([h, t, d, peso]) => `<li><a href="${h}" target="_blank" rel="noopener">${icono('apuntes', 26)}<strong>${t}</strong><span>${d} PDF, ${peso}.</span></a></li>`).join('')}</ul></section>`).join('')}
     </article>`;
 }
